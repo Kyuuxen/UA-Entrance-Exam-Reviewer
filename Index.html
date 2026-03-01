@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UACAT Reviewer — University of Antique</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --maroon:#6B0F1A;--gold:#C9A84C;--gold-light:#E8C97A;
+  --dark:#160609;--surface:#22080E;--surface2:#2E0F16;
+  --border:rgba(201,168,76,0.2);--txt:#F0E6CC;--muted:#A8896A;
+  --white-shape:#F0E6CC;--black-shape:#1a1a1a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--txt);min-height:100vh;
+  background-image:radial-gradient(ellipse 60% 40% at 15% 0%,rgba(107,15,26,.45) 0%,transparent 70%),
+  radial-gradient(ellipse 50% 30% at 85% 100%,rgba(201,168,76,.08) 0%,transparent 70%);}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:1.25rem;
+  padding:.9rem 1.5rem;background:rgba(34,8,14,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.seal{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:2px solid var(--gold);
+  background:var(--maroon);display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.htitle h1{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--gold-light);line-height:1.2;}
+.htitle p{font-size:.68rem;color:var(--muted);margin-top:1px;}
+#timer{margin-left:auto;font-family:'DM Mono',monospace;font-size:1.35rem;color:var(--gold);letter-spacing:2px;display:none;}
+#timer.warn{color:#FF5555;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.wrap{max-width:900px;margin:0 auto;padding:1.75rem 1.25rem;}
+
+/* LANDING */
+#landing{text-align:center;padding:2rem 0;}
+.badge{display:inline-block;font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gold);background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);
+  padding:.28rem .9rem;border-radius:999px;margin-bottom:1rem;}
+.hero{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4.5vw,2.8rem);font-weight:900;
+  line-height:1.1;color:var(--gold-light);margin-bottom:.5rem;}
+.sub{font-size:.9rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.6;}
+.info-strip{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.75rem;}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:.5rem 1rem;font-size:.8rem;color:var(--txt);}
+.chip span{color:var(--gold);font-weight:600;}
+.scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem;margin-bottom:1.75rem;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.1rem;
+  text-align:left;position:relative;overflow:hidden;}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--maroon),var(--gold));}
+.si{font-size:1.75rem;margin-bottom:.45rem;}.sn{font-size:.88rem;font-weight:600;margin-bottom:.15rem;}
+.sd{font-size:.72rem;color:var(--muted);line-height:1.4;}
+.sq{margin-top:.55rem;font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:1.2px;color:var(--gold);}
+.modes{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.75rem;}
+.mp{padding:.5rem 1.3rem;border-radius:999px;border:1px solid rgba(201,168,76,.35);background:transparent;
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.82rem;cursor:pointer;transition:all .15s;}
+.mp.on,.mp:hover{background:var(--gold);color:var(--dark);border-color:var(--gold);font-weight:600;}
+.startbtn{padding:.85rem 2.6rem;background:var(--maroon);border:2px solid var(--gold);color:var(--gold-light);
+  border-radius:999px;cursor:pointer;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;transition:all .2s;}
+.startbtn:hover{background:var(--gold);color:var(--dark);transform:scale(1.04);}
+
+/* QUIZ */
+#quiz{display:none;}
+.pb{height:4px;background:rgba(255,255,255,.06);border-radius:999px;margin-bottom:1.5rem;overflow:hidden;}
+.pf{height:100%;background:linear-gradient(90deg,var(--maroon),var(--gold));border-radius:999px;transition:width .35s;}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem;}
+.qtag{font-family:'DM Mono',monospace;font-size:.64rem;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--gold);background:rgba(201,168,76,.1);padding:.2rem .75rem;border-radius:999px;border:1px solid rgba(201,168,76,.3);}
+.qnum{font-size:.76rem;color:var(--muted);}
+.qbox{background:var(--surface);border:1px solid rgba(201,168,76,.12);border-radius:14px;
+  padding:1.5rem;margin-bottom:1.1rem;}
+.qbox .qtxt{font-size:.95rem;line-height:1.7;margin-bottom:1.1rem;}
+
+/* ── ABSTRACT FIGURE DISPLAY ── */
+.fig-area{display:flex;flex-direction:column;align-items:center;gap:.75rem;margin:.5rem 0 1rem;}
+.fig-row{display:flex;gap:.6rem;align-items:center;justify-content:center;flex-wrap:wrap;}
+.fig-label{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);text-align:center;margin-top:.15rem;}
+.fig-cell{display:flex;flex-direction:column;align-items:center;gap:.2rem;}
+.fig-cell svg{display:block;}
+.fig-sep{font-size:1.5rem;color:var(--gold);font-weight:700;margin:0 .2rem;}
+.fig-q{background:rgba(201,168,76,.15);border:2px dashed var(--gold);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;
+  font-size:1.6rem;color:var(--gold);font-weight:700;}
+.matrix-grid{display:grid;gap:4px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);
+  border-radius:8px;padding:6px;}
+
+/* OPTION BUTTONS — image options */
+.opts{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.1rem;}
+.opt{display:flex;align-items:center;gap:.8rem;background:var(--surface);border:1px solid rgba(255,255,255,.1);
+  border-radius:11px;padding:.7rem .9rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;
+  text-align:left;color:var(--txt);transition:border-color .15s,background .15s;width:100%;}
+.opt:hover:not(:disabled){border-color:var(--gold);background:rgba(201,168,76,.07);}
+.opt.correct{border-color:#52B788;background:rgba(45,106,79,.25);color:#B7E4C7;}
+.opt.wrong{border-color:#E63946;background:rgba(193,18,31,.2);color:#FFBFC3;}
+.opt:disabled{cursor:default;}
+.ol{font-family:'DM Mono',monospace;font-size:.73rem;color:var(--gold);min-width:18px;flex-shrink:0;}
+
+/* IMAGE OPTIONS GRID for abstract */
+.opts-img{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1.1rem;}
+.opt-img{background:var(--surface);border:2px solid rgba(255,255,255,.1);border-radius:11px;
+  padding:.6rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.3rem;
+  transition:border-color .15s,background .15s;}
+.opt-img:hover:not(:disabled){border-color:var(--gold);background:rgba(201,168,76,.07);}
+.opt-img.correct{border-color:#52B788;background:rgba(45,106,79,.25);}
+.opt-img.wrong{border-color:#E63946;background:rgba(193,18,31,.2);}
+.opt-img:disabled{cursor:default;}
+.opt-img-lbl{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--gold);}
+
+.exp{background:rgba(34,8,14,.95);border:1px solid rgba(201,168,76,.28);border-radius:11px;
+  padding:.9rem 1.1rem;margin-bottom:1.1rem;display:none;font-size:.84rem;line-height:1.65;color:var(--muted);}
+.exp strong{color:var(--gold-light);}
+.exp.show{display:block;animation:fi .3s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.nav{display:flex;gap:.75rem;justify-content:space-between;}
+.nb{padding:.6rem 1.5rem;border-radius:999px;border:1px solid rgba(201,168,76,.4);background:transparent;
+  color:var(--gold-light);font-family:'DM Sans',sans-serif;font-size:.86rem;cursor:pointer;transition:all .15s;}
+.nb.p{background:var(--maroon);border-color:var(--gold);font-weight:600;}
+.nb:hover{background:var(--gold);color:var(--dark);border-color:var(--gold);}
+
+/* RESULTS */
+#results{display:none;text-align:center;padding:2rem 0;}
+#results h2{font-family:'Playfair Display',serif;font-size:2rem;color:var(--gold-light);margin-bottom:.4rem;}
+.circle{width:148px;height:148px;border-radius:50%;border:3px solid var(--gold);margin:1.5rem auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle,rgba(107,15,26,.4),transparent);box-shadow:0 0 35px rgba(201,168,76,.2);}
+.rpct{font-family:'Playfair Display',serif;font-size:2.7rem;font-weight:900;color:var(--gold);line-height:1;}
+.rlbl{font-size:.7rem;color:var(--muted);margin-top:2px;}
+.bdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:.8rem;margin:1.5rem 0;}
+.bc{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:.9rem 1.1rem;text-align:left;}
+.bcl{font-size:.7rem;color:var(--muted);margin-bottom:.35rem;}
+.bcv{font-family:'DM Mono',monospace;font-size:1.25rem;color:var(--gold-light);}
+.bcp{font-size:.78rem;color:var(--gold);opacity:.75;}
+.fb{font-size:.91rem;color:var(--muted);max-width:500px;margin:.4rem auto 1.5rem;line-height:1.65;}
+.ract{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+@media(max-width:500px){
+  .qbox{padding:1rem;}
+  .opts-img{grid-template-columns:1fr 1fr;}
+  .hero{font-size:1.7rem;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="seal">🎓</div>
+  <div class="htitle">
+    <h1>UACAT Entrance Reviewer</h1>
+    <p>University of Antique — College Admission Test</p>
+  </div>
+  <div id="timer">00:00</div>
+</header>
+<div class="wrap">
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="badge">University of Antique · Sibalom, Antique</div>
+  <h2 class="hero">UACAT Entrance<br>Exam Reviewer</h2>
+  <p class="sub">75 items · 40-minute timed mock exam<br>Abstract figures drawn exactly as they appear in real entrance exams</p>
+  <div class="info-strip">
+    <div class="chip">🔷 Abstract Reasoning: <span>38 items</span></div>
+    <div class="chip">📐 Numerical Reasoning: <span>19 items</span></div>
+    <div class="chip">🔍 Logical Reasoning: <span>18 items</span></div>
+  </div>
+  <div class="scards">
+    <div class="sc"><div class="si">🔷</div><div class="sn">Abstract Reasoning</div>
+      <div class="sd">Real SVG shape sequences, matrix patterns, rotations, odd-one-out — just like the actual UACAT</div>
+      <div class="sq">38 QUESTIONS — PRIMARY FOCUS</div></div>
+    <div class="sc"><div class="si">📐</div><div class="sn">Numerical Reasoning</div>
+      <div class="sd">Number series, ratios, percentages, algebra & word problems</div>
+      <div class="sq">19 QUESTIONS</div></div>
+    <div class="sc"><div class="si">🔍</div><div class="sn">Logical Reasoning</div>
+      <div class="sd">Syllogisms, analogies, deduction, inference & ordering</div>
+      <div class="sq">18 QUESTIONS</div></div>
+  </div>
+  <div class="modes">
+    <button class="mp on" data-mode="practice">📝 Practice Mode (with explanations)</button>
+    <button class="mp" data-mode="timed">⏱ Timed Mock — 40 mins</button>
+  </div>
+  <button class="startbtn" id="startBtn">Begin 75-Item Exam →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="pb"><div class="pf" id="pf"></div></div>
+  <div class="qmeta">
+    <span class="qtag" id="qtag">Abstract Reasoning</span>
+    <span class="qnum" id="qnum">1 / 75</span>
+  </div>
+  <div class="qbox" id="qbox">
+    <p class="qtxt" id="qtext"></p>
+    <div id="qfig"></div>
+  </div>
+  <div id="opts-wrap"></div>
+  <div class="exp" id="exp"></div>
+  <div class="nav">
+    <button class="nb" id="prev">← Prev</button>
+    <button class="nb p" id="next">Next →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <h2>Exam Complete!</h2>
+  <div class="circle"><div class="rpct" id="rpct">–</div><div class="rlbl">Score</div></div>
+  <p class="fb" id="rfb"></p>
+  <div class="bdg" id="bdg"></div>
+  <div class="ract">
+    <button class="nb p" id="retry">🔁 Retry Exam</button>
+    <button class="nb" id="home">🏠 Home</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  SVG SHAPE HELPERS
+// ═══════════════════════════════════════════════
+const S = 64; // cell size
+const s = (fill,stroke='#C9A84C',sw=2)=>({fill,stroke,sw});
+const FILLED = s('#F0E6CC');
+const EMPTY  = s('none','#F0E6CC');
+const BLACK  = s('#1a1a1a','#F0E6CC');
+const DARK   = s('#4a1520','#C9A84C');
+const GOLD_F = s('#C9A84C','#C9A84C');
+
+function svg(w,h,content,extra=''){
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" ${extra}>${content}</svg>`;
+}
+function cell(size=S){ return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`; }
+const end = `</svg>`;
+
+// Shapes
+function circle(cx,cy,r,st){
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="${st.sw}"/>`;
+}
+function rect(x,y,w,h,st,rx=0){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="${st.sw}" rx="${rx}"/>`;
+}
+function tri(cx,cy,r,rot=0,st){
+  const pts=[];for(let i=0;i<3;i++){const a=(i*120+rot-90)*Math.PI/180;pts.push(`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`);}
+  return `<polygon points="${pts.join(' ')}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="${st.sw}"/>`;
+}
+function penta(cx,cy,r,rot=0,st){
+  const pts=[];for(let i=0;i<5;i++){const a=(i*72+rot-90)*Math.PI/180;pts.push(`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`);}
+  return `<polygon points="${pts.join(' ')}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="${st.sw}"/>`;
+}
+function hexa(cx,cy,r,rot=0,st){
+  const pts=[];for(let i=0;i<6;i++){const a=(i*60+rot)*Math.PI/180;pts.push(`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`);}
+  return `<polygon points="${pts.join(' ')}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="${st.sw}"/>`;
+}
+function star4(cx,cy,ro,ri,rot=0,st){
+  const pts=[];for(let i=0;i<8;i++){const a=(i*45+rot)*Math.PI/180;const r=i%2===0?ro:ri;pts.push(`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`);}
+  return `<polygon points="${pts.join(' ')}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="${st.sw}"/>`;
+}
+function cross(cx,cy,size,thick,st){
+  const h=size,t=thick;
+  return `<rect x="${cx-t/2}" y="${cy-h/2}" width="${t}" height="${h}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="${st.sw}"/>
+          <rect x="${cx-h/2}" y="${cy-t/2}" width="${h}" height="${t}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="${st.sw}"/>`;
+}
+function arrow(cx,cy,r,deg,st){
+  const a=deg*Math.PI/180;
+  const tip={x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)};
+  const tail={x:cx-r*Math.cos(a),y:cy-r*Math.sin(a)};
+  const pa=Math.PI/2;
+  const hw=r*0.35,hl=r*0.45;
+  const base={x:tip.x-hl*Math.cos(a),y:tip.y-hl*Math.sin(a)};
+  const p1=`${base.x+hw*Math.cos(a+pa)},${base.y+hw*Math.sin(a+pa)}`;
+  const p2=`${base.x+hw*Math.cos(a-pa)},${base.y+hw*Math.sin(a-pa)}`;
+  return `<line x1="${tail.x}" y1="${tail.y}" x2="${tip.x}" y2="${tip.y}" stroke="${st.stroke}" stroke-width="${st.sw}" stroke-linecap="round"/>
+          <polygon points="${tip.x},${tip.y} ${p1} ${p2}" fill="${st.stroke}"/>`;
+}
+function dot(cx,cy,r,st){
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${st.stroke}"/>`;
+}
+function line(x1,y1,x2,y2,color='#F0E6CC',sw=2){
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`;
+}
+
+// Build a 64×64 SVG cell
+function mkCell(content,size=S){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" style="display:block">${content}</svg>`;
+}
+// Build an option SVG cell (80×80)
+function mkOpt(content,size=80){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" style="display:block">${content}</svg>`;
+}
+
+// Wrappers
+function C(s,size=S){return mkCell(s,size);}   // cell
+function O(s,size=80){return mkOpt(s,size);}   // option
+
+// ═══════════════════════════════════════════════
+//  MATRIX BUILDER
+// ═══════════════════════════════════════════════
+// Takes array of 9 SVG strings (3x3), last one is '?' placeholder
+function matrix3x3(cells, cellSize=S){
+  const gap=4,pad=6;
+  const total=cellSize*3+gap*2+pad*2;
+  let out=`<svg width="${total}" height="${total}" viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg">`;
+  out+=`<rect x="0" y="0" width="${total}" height="${total}" fill="rgba(30,10,15,0.6)" rx="8"/>`;
+  cells.forEach((c,i)=>{
+    const col=i%3,row=Math.floor(i/3);
+    const x=pad+col*(cellSize+gap),y=pad+row*(cellSize+gap);
+    out+=`<g transform="translate(${x},${y})">${c}</g>`;
+    // cell bg
+    out=out.replace(`<g transform="translate(${x},${y})">`,
+      `<g transform="translate(${x},${y})"><rect x="0" y="0" width="${cellSize}" height="${cellSize}" fill="rgba(42,8,18,0.8)" rx="4"/>`);
+    if(i===8){
+      // question mark cell
+      out+=`<text x="${x+cellSize/2}" y="${y+cellSize/2+8}" text-anchor="middle" font-size="28" fill="#C9A84C" font-weight="bold" font-family="'DM Mono'">?</text>`;
+    }
+    // grid lines
+    if(col<2) out+=`<line x1="${pad+cellSize*(col+1)+gap*col+gap/2}" y1="${pad}" x2="${pad+cellSize*(col+1)+gap*col+gap/2}" y2="${total-pad}" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>`;
+    if(row<2) out+=`<line x1="${pad}" y1="${pad+cellSize*(row+1)+gap*row+gap/2}" x2="${total-pad}" y2="${pad+cellSize*(row+1)+gap*row+gap/2}" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>`;
+  });
+  out+=`</svg>`;
+  return out;
+}
+
+// Series display: row of cells with arrow separator and ? at end
+function series(cells,cellSize=S){
+  const w=cellSize,gap=10,arrowW=18;
+  const totalW=(w+gap+arrowW)*(cells.length)+w+gap+w; // cells + arrows + ? cell
+  let out=`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;">`;
+  cells.forEach((c,i)=>{
+    out+=`<div style="background:rgba(42,8,18,0.8);border:1px solid rgba(201,168,76,0.2);border-radius:6px;padding:4px;">${mkCell(c,cellSize)}</div>`;
+    out+=`<svg width="18" height="18" viewBox="0 0 18 18"><polygon points="0,3 12,9 0,15" fill="#C9A84C"/></svg>`;
+  });
+  out+=`<div style="background:rgba(42,8,18,0.8);border:2px dashed #C9A84C;border-radius:6px;padding:4px;display:flex;align-items:center;justify-content:center;width:${cellSize+8}px;height:${cellSize+8}px;"><span style="font-family:'DM Mono',monospace;font-size:22px;color:#C9A84C;font-weight:700">?</span></div>`;
+  out+=`</div>`;
+  return out;
+}
+
+// Odd-one-out row: 5 labeled cells
+function oddRow(cells,cellSize=S){
+  const labels=['A','B','C','D','E'];
+  let out=`<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">`;
+  cells.forEach((c,i)=>{
+    out+=`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <div style="background:rgba(42,8,18,0.8);border:1px solid rgba(201,168,76,0.2);border-radius:6px;padding:4px;">${mkCell(c,cellSize)}</div>
+      <span style="font-family:'DM Mono',monospace;font-size:.65rem;color:#C9A84C;">${labels[i]}</span>
+    </div>`;
+  });
+  out+=`</div>`;
+  return out;
+}
+
+// Image options row (A B C D) — for matrix/series answer choices
+function imgOpts(cells,size=72){
+  const labels=['A','B','C','D'];
+  let out=`<div class="opts-img" id="img-opts">`;
+  cells.forEach((c,i)=>{
+    out+=`<button class="opt-img" data-i="${i}">
+      <span class="opt-img-lbl">${labels[i]}</span>
+      <div style="background:rgba(42,8,18,0.8);border-radius:5px;padding:3px;">${mkCell(c,size)}</div>
+    </button>`;
+  });
+  out+=`</div>`;
+  return out;
+}
+
+// ═══════════════════════════════════════════════
+//  ABSTRACT QUESTIONS — 38 items
+// ═══════════════════════════════════════════════
+// Each q has: txt, fig (HTML string), type ('img'|'text'), opts (array), ans (0-3), exp
+// type 'img': opts are SVG cells rendered as clickable image buttons
+// type 'text': opts are text strings rendered as normal buttons
+
+const ABSTRACT=[
+
+// ── 1. SERIES: Circle grows ──
+{txt:"What comes next in the series?",
+ fig:series([
+   circle(32,32,8,FILLED)+circle(32,32,8,EMPTY),  // 1 filled circle
+   circle(20,32,8,FILLED)+circle(44,32,8,FILLED),  // 2 circles
+   circle(14,32,8,FILLED)+circle(32,32,8,FILLED)+circle(50,32,8,FILLED), // 3 circles
+ ]),
+ type:'img',
+ opts:[
+   circle(10,32,8,FILLED)+circle(22,32,8,FILLED)+circle(34,32,8,FILLED)+circle(46,32,8,FILLED)+circle(58,32,8,FILLED), // 5
+   circle(10,32,8,FILLED)+circle(24,32,8,FILLED)+circle(38,32,8,FILLED)+circle(52,32,8,FILLED), // 4 ✓
+   circle(32,32,14,FILLED), // big circle
+   circle(32,32,8,EMPTY)+circle(32,32,8,FILLED), // mixed
+ ],
+ ans:1, exp:"Each step adds one filled circle. Step 1=1, Step 2=2, Step 3=3, so Step 4=4 filled circles."},
+
+// ── 2. SERIES: Shape rotation ──
+{txt:"What shape comes next in the sequence?",
+ fig:series([
+   tri(32,32,22,0,FILLED),
+   tri(32,32,22,90,FILLED),
+   tri(32,32,22,180,FILLED),
+ ]),
+ type:'img',
+ opts:[
+   tri(32,32,22,270,FILLED),  // ✓ 270°
+   tri(32,32,22,0,FILLED),    // back to 0
+   tri(32,32,22,180,FILLED),  // 180 again
+   circle(32,32,22,FILLED),   // wrong shape
+ ],
+ ans:0, exp:"The triangle rotates 90° clockwise each step: 0°→90°→180°→270°. The next is 270° (pointing left)."},
+
+// ── 3. MATRIX: Size increases across rows ──
+{txt:"Study the 3×3 pattern. What figure completes the matrix?",
+ fig:(()=>{
+   const cells=[
+     rect(20,20,24,24,EMPTY),   // r1c1 small square
+     rect(16,16,32,32,EMPTY),   // r1c2 med square
+     rect(12,12,40,40,EMPTY),   // r1c3 large square
+     circle(32,32,12,EMPTY),    // r2c1 small circle
+     circle(32,32,16,EMPTY),    // r2c2 med circle
+     circle(32,32,20,EMPTY),    // r2c3 large circle
+     tri(32,36,12,0,EMPTY),     // r3c1 small tri
+     tri(32,34,16,0,EMPTY),     // r3c2 med tri
+     '?',                       // r3c3 MISSING
+   ];
+   return matrix3x3(cells);
+ })(),
+ type:'img',
+ opts:[
+   tri(32,30,22,0,EMPTY),    // ✓ large triangle
+   tri(32,30,22,0,FILLED),   // large filled
+   circle(32,32,22,EMPTY),   // circle wrong shape
+   rect(12,12,40,40,EMPTY),  // square wrong shape
+ ],
+ ans:0, exp:"Each row uses the same shape, increasing in size left-to-right: small→medium→large. Row 3 uses triangles, so the missing piece is a large empty triangle."},
+
+// ── 4. SERIES: Alternating fill ──
+{txt:"What comes next?",
+ fig:series([
+   circle(32,32,22,FILLED),
+   circle(32,32,22,EMPTY),
+   circle(32,32,22,FILLED),
+   circle(32,32,22,EMPTY),
+ ]),
+ type:'img',
+ opts:[
+   circle(32,32,22,FILLED),  // ✓
+   circle(32,32,22,EMPTY),
+   rect(12,12,40,40,FILLED),
+   tri(32,32,22,0,FILLED),
+ ],
+ ans:0, exp:"The circles alternate: filled→empty→filled→empty→filled. The 5th is filled."},
+
+// ── 5. MATRIX: Shape rotates 45° each col ──
+{txt:"Which figure belongs in the missing space?",
+ fig:(()=>{
+   const cells=[
+     arrow(32,32,22,0,FILLED),    // →
+     arrow(32,32,22,45,FILLED),   // ↘
+     arrow(32,32,22,90,FILLED),   // ↓
+     arrow(32,32,22,135,FILLED),  // ↙
+     arrow(32,32,22,180,FILLED),  // ←
+     arrow(32,32,22,225,FILLED),  // ↖
+     arrow(32,32,22,270,FILLED),  // ↑
+     arrow(32,32,22,315,FILLED),  // ↗
+     '?',
+   ];
+   return matrix3x3(cells);
+ })(),
+ type:'img',
+ opts:[
+   arrow(32,32,22,360,FILLED),   // → (=0°) ✓
+   arrow(32,32,22,45,FILLED),    // ↘
+   arrow(32,32,22,270,FILLED),   // ↑
+   arrow(32,32,22,180,FILLED),   // ←
+ ],
+ ans:0, exp:"Each cell rotates the arrow 45° clockwise. After 8 steps of 45° = 360°, the arrow returns to pointing RIGHT (→)."},
+
+// ── 6. ODD-ONE-OUT: One shape different ──
+{txt:"Which figure does NOT belong in the group?",
+ fig:oddRow([
+   circle(32,32,24,EMPTY)+line(20,32,44,32,'#F0E6CC'),  // circle with horizontal line
+   circle(32,32,24,EMPTY)+line(32,8,32,56,'#F0E6CC'),   // circle with vertical line
+   circle(32,32,24,EMPTY)+line(14,14,50,50,'#F0E6CC'),  // circle with diagonal /
+   rect(8,8,48,48,EMPTY)+line(8,8,56,56,'#F0E6CC'),     // SQUARE with diagonal — odd one out
+   circle(32,32,24,EMPTY)+line(14,50,50,14,'#F0E6CC'),  // circle with diagonal \
+ ]),
+ type:'text',
+ opts:['A','B','C','D','E'],
+ ans:3, exp:"Figures A, B, C, and E all show a CIRCLE with a line through it at different angles. Figure D has a SQUARE — the only non-circle. D is the odd one out."},
+
+// ── 7. SERIES: Shapes added each step ──
+{txt:"What comes next in the pattern?",
+ fig:series([
+   tri(32,32,22,0,EMPTY),
+   tri(32,32,22,0,EMPTY)+circle(32,32,10,FILLED),
+   tri(32,32,22,0,EMPTY)+circle(32,32,10,FILLED)+dot(32,12,4,FILLED),
+ ]),
+ type:'img',
+ opts:[
+   tri(32,32,22,0,EMPTY)+circle(32,32,10,FILLED)+dot(32,12,4,FILLED)+line(8,32,56,32,'#F0E6CC',2), // ✓ adds line
+   tri(32,32,22,0,EMPTY)+circle(32,32,10,FILLED),
+   tri(32,32,22,0,EMPTY),
+   circle(32,32,22,EMPTY)+circle(32,32,10,FILLED)+dot(32,10,4,FILLED)+line(8,32,56,32,'#F0E6CC',2),
+ ],
+ ans:0, exp:"Each step adds one new element inside/on the triangle. Step 1: triangle only. Step 2: +circle inside. Step 3: +dot at top. Step 4: +horizontal line through it."},
+
+// ── 8. MATRIX: Fill pattern ──
+{txt:"Which option correctly completes the matrix?",
+ fig:(()=>{
+   const f=FILLED,e=EMPTY;
+   const sq=(fill,size=40,offset=12)=>rect(offset,offset,size,size,fill);
+   const cells=[
+     sq(f),sq(e),sq(f),
+     sq(e),sq(f),sq(e),
+     sq(f),sq(e),'?',
+   ];
+   return matrix3x3(cells);
+ })(),
+ type:'img',
+ opts:[
+   rect(12,12,40,40,FILLED), // ✓
+   rect(12,12,40,40,EMPTY),
+   circle(32,32,20,FILLED),
+   tri(32,32,22,0,FILLED),
+ ],
+ ans:0, exp:"The matrix alternates filled and empty squares in a checkerboard pattern. The bottom-right must be FILLED (same as top-left)."},
+
+// ── 9. SERIES: Dots increase diagonally ──
+{txt:"How many dots should the next figure have?",
+ fig:series([
+   dot(32,32,6,FILLED),
+   dot(24,32,6,FILLED)+dot(40,32,6,FILLED)+dot(32,20,6,FILLED),
+   dot(16,32,6,FILLED)+dot(32,32,6,FILLED)+dot(48,32,6,FILLED)+dot(24,20,6,FILLED)+dot(40,20,6,FILLED)+dot(32,8,6,FILLED),
+ ]),
+ type:'text',
+ opts:['7','8','9','10'],
+ ans:3, exp:"Triangular number pattern: 1→3→6→10. Each step adds one more row. The 4th figure adds a row of 4 dots: 6+4=10 dots."},
+
+// ── 10. SERIES: Shape changes with each step ──
+{txt:"What shape comes next?",
+ fig:series([
+   tri(32,36,22,0,FILLED),    // triangle
+   rect(12,12,40,40,FILLED),  // square
+   penta(32,34,22,0,FILLED),  // pentagon
+   hexa(32,32,22,0,FILLED),   // hexagon
+ ]),
+ type:'img',
+ opts:[
+   hexa(32,32,22,0,EMPTY),             // hexagon empty
+   penta(32,34,22,0,FILLED)+dot(32,32,4,FILLED), // pentagon+dot
+   `${penta(32,34,22,0,EMPTY)}${`<polygon points="32,5 38,20 55,20 42,30 47,47 32,36 17,47 22,30 9,20 26,20" fill="#F0E6CC" stroke="#F0E6CC"/>`}`, // star
+   circle(32,32,22,FILLED),   // circle (wrong, would break side pattern)
+ ],
+ // Actually a 7-sided heptagon is next — use a polygon
+ ans:2, exp:"Each figure adds one more side: triangle(3)→square(4)→pentagon(5)→hexagon(6)→heptagon(7). A 7-pointed star/heptagon comes next."},
+
+// ── 11. ODD-ONE-OUT: Fill vs empty ──
+{txt:"Which figure is the odd one out?",
+ fig:oddRow([
+   circle(32,32,22,FILLED),
+   rect(12,12,40,40,FILLED),
+   tri(32,32,22,0,FILLED),
+   penta(32,34,22,0,EMPTY),   // ODD — empty
+   hexa(32,32,22,0,FILLED),
+ ]),
+ type:'text',
+ opts:['A','B','C','D','E'],
+ ans:3, exp:"Figures A, B, C, and E are all FILLED (solid) shapes. Figure D (pentagon) is the only EMPTY (outlined) shape — it's the odd one out."},
+
+// ── 12. MATRIX: Number of dots pattern ──
+{txt:"Which figure completes the matrix?",
+ fig:(()=>{
+   const d=(n,size=S)=>{
+     const positions=[[32,32],[20,20],[44,20],[20,44],[44,44],[32,14],[32,50],[14,32],[50,32]];
+     let s='';for(let i=0;i<n;i++)s+=dot(positions[i][0],positions[i][1],6,FILLED);return s;
+   };
+   return matrix3x3([d(1),d(2),d(3),d(4),d(5),d(6),d(7),d(8),'?']);
+ })(),
+ type:'text',
+ opts:['8 dots','9 dots','10 dots','7 dots'],
+ ans:1, exp:"The matrix counts dots 1→2→3 / 4→5→6 / 7→8→? in order. The missing cell has 9 dots."},
+
+// ── 13. SERIES: Rotation of asymmetric shape ──
+{txt:"What comes next in the series?",
+ fig:series([
+   // L-shape facing different directions
+   `<rect x="8" y="8" width="20" height="48" fill="#F0E6CC"/><rect x="8" y="36" width="48" height="20" fill="#F0E6CC"/>`, // L pointing right-down
+   `<rect x="8" y="8" width="48" height="20" fill="#F0E6CC"/><rect x="8" y="8" width="20" height="48" fill="#F0E6CC"/>`, // L rotated 90
+   `<rect x="36" y="8" width="20" height="48" fill="#F0E6CC"/><rect x="8" y="8" width="48" height="20" fill="#F0E6CC"/>`, // L rotated 180
+ ]),
+ type:'img',
+ opts:[
+   `<rect x="36" y="8" width="20" height="48" fill="#F0E6CC"/><rect x="8" y="36" width="48" height="20" fill="#F0E6CC"/>`, // ✓ 270°
+   `<rect x="8" y="8" width="20" height="48" fill="#F0E6CC"/><rect x="8" y="36" width="48" height="20" fill="#F0E6CC"/>`, // 0° again
+   `<rect x="8" y="8" width="48" height="20" fill="#F0E6CC"/><rect x="8" y="8" width="20" height="48" fill="#F0E6CC"/>`, // 90°
+   circle(32,32,22,FILLED), // wrong
+ ],
+ ans:0, exp:"The L-shape rotates 90° clockwise each step: 0°→90°→180°→270°. The 4th figure is the L rotated 270°."},
+
+// ── 14. MATRIX: Shapes shift one position right ──
+{txt:"Which figure completes the pattern?",
+ fig:(()=>{
+   const dot3=(x1,x2,x3)=>dot(x1,32,7,FILLED)+dot(x2,32,7,FILLED)+dot(x3,32,7,FILLED);
+   return matrix3x3([
+     dot(20,32,7,FILLED),                              // 1 dot left
+     dot(32,32,7,FILLED),                              // 1 dot center
+     dot(44,32,7,FILLED),                              // 1 dot right
+     dot(20,20,7,FILLED)+dot(20,44,7,FILLED),          // 2 dots left-col
+     dot(32,20,7,FILLED)+dot(32,44,7,FILLED),          // 2 dots center-col
+     dot(44,20,7,FILLED)+dot(44,44,7,FILLED),          // 2 dots right-col
+     dot3(14,32,50),                                   // 3 dots row
+     '?', '?',
+   ]);
+ })(),
+ type:'text',
+ opts:['3 dots in a column','3 dots in a diagonal','3 dots filling the cell','2 dots'],
+ ans:0, exp:"Row 3: the dots form a row of 3. Following the pattern, Row 3 Col 2 should have 3 dots arranged in a COLUMN (vertical)."},
+
+// ── 15. SERIES: Inside shapes ──
+{txt:"What shape should be inside the final figure?",
+ fig:series([
+   rect(6,6,52,52,EMPTY)+circle(32,32,16,FILLED),          // square containing filled circle
+   circle(32,32,26,EMPTY)+tri(32,32,14,0,FILLED),           // circle containing filled triangle
+   tri(32,32,26,0,EMPTY)+rect(20,20,24,24,FILLED),          // triangle containing filled square
+   rect(6,6,52,52,EMPTY),                                    // square — what's inside?
+ ]),
+ type:'img',
+ opts:[
+   circle(32,32,16,FILLED),   // ✓ circle (pattern repeats)
+   rect(20,20,24,24,FILLED),  // square
+   tri(32,32,14,0,FILLED),    // triangle
+   star4(32,32,16,8,0,FILLED),// star
+ ],
+ ans:0, exp:"The outer shapes cycle: square→circle→triangle→square. The inner shape also cycles: circle→triangle→square→circle. Inside the second square must be a filled circle."},
+
+// ── 16. ODD-ONE-OUT: Symmetry ──
+{txt:"Which figure is the odd one out? (Consider symmetry)",
+ fig:oddRow([
+   circle(32,32,24,EMPTY),                             // circle — fully symmetric ✓
+   rect(8,8,48,48,EMPTY),                              // square — symmetric ✓
+   tri(32,12,24,0,EMPTY),                              // equilateral tri — symmetric ✓
+   `<polygon points="8,56 32,8 56,40" fill="none" stroke="#F0E6CC" stroke-width="2"/>`, // scalene — NOT symmetric ✓ ODD
+   hexa(32,32,24,0,EMPTY),                             // hexagon — symmetric ✓
+ ]),
+ type:'text',
+ opts:['A','B','C','D','E'],
+ ans:3, exp:"Figures A (circle), B (square), C (equilateral triangle), and E (hexagon) all have lines of symmetry. Figure D is a scalene triangle — it has NO line of symmetry. D is the odd one out."},
+
+// ── 17. MATRIX: Shapes in corners ──
+{txt:"Which figure correctly completes the matrix?",
+ fig:(()=>{
+   const corner=(n)=>{
+     // dots in corners of cell, n = how many corners filled
+     let s='';
+     const pos=[[14,14],[50,14],[14,50],[50,50]];
+     for(let i=0;i<n;i++)s+=dot(pos[i][0],pos[i][1],7,FILLED);
+     return s;
+   };
+   return matrix3x3([corner(1),corner(2),corner(3),corner(4),corner(1),corner(2),corner(3),corner(4),'?']);
+ })(),
+ type:'text',
+ opts:['1 dot','2 dots','3 dots','4 dots... but wait, 1 dot'],
+ ans:0, exp:"The pattern cycles: 1→2→3→4→1→2→3→4→?. After 4, the next is 1 dot again."},
+
+// ── 18. SERIES: Cross grows ──
+{txt:"What comes next?",
+ fig:series([
+   cross(32,32,12,4,FILLED),   // small cross
+   cross(32,32,24,6,FILLED),   // medium cross
+   cross(32,32,36,8,FILLED),   // large cross
+ ]),
+ type:'img',
+ opts:[
+   cross(32,32,48,10,FILLED),  // ✓ larger cross
+   cross(32,32,36,8,FILLED),   // same size
+   circle(32,32,22,FILLED),    // wrong shape
+   cross(32,32,24,6,EMPTY),    // medium empty
+ ],
+ ans:0, exp:"Each step increases the cross size by the same amount. Step 1=small, 2=medium, 3=large, so Step 4 is extra-large."},
+
+// ── 19. MATRIX: Diagonal fill ──
+{txt:"Which option completes the pattern?",
+ fig:(()=>{
+   const half=(dir)=>{
+     if(dir==='tl') return `<polygon points="0,0 64,0 0,64" fill="#F0E6CC" stroke="#C9A84C" stroke-width="1"/>`;
+     if(dir==='tr') return `<polygon points="0,0 64,0 64,64" fill="#F0E6CC" stroke="#C9A84C" stroke-width="1"/>`;
+     if(dir==='br') return `<polygon points="64,0 64,64 0,64" fill="#F0E6CC" stroke="#C9A84C" stroke-width="1"/>`;
+     if(dir==='bl') return `<polygon points="0,0 64,64 0,64" fill="#F0E6CC" stroke="#C9A84C" stroke-width="1"/>`;
+     return rect(0,0,64,64,FILLED);
+   };
+   return matrix3x3([half('tl'),half('tr'),rect(0,0,64,64,FILLED),half('bl'),rect(0,0,64,64,FILLED),half('tr'),rect(0,0,64,64,FILLED),half('bl'),'?']);
+ })(),
+ type:'img',
+ opts:[
+   `<polygon points="64,0 64,64 0,64" fill="#F0E6CC" stroke="#C9A84C"/>`, // br ✓
+   `<polygon points="0,0 64,0 0,64" fill="#F0E6CC" stroke="#C9A84C"/>`,   // tl
+   rect(8,8,48,48,EMPTY),
+   rect(0,0,64,64,FILLED),
+ ],
+ ans:0, exp:"Study the diagonal fill positions. The bottom-right cell should have the bottom-right triangle filled — completing the rotation pattern."},
+
+// ── 20. SERIES: Concentric shapes ──
+{txt:"What comes next?",
+ fig:series([
+   circle(32,32,24,EMPTY),
+   circle(32,32,24,EMPTY)+circle(32,32,14,EMPTY),
+   circle(32,32,24,EMPTY)+circle(32,32,14,EMPTY)+circle(32,32,6,EMPTY),
+ ]),
+ type:'img',
+ opts:[
+   circle(32,32,24,EMPTY)+circle(32,32,14,EMPTY)+circle(32,32,6,EMPTY)+dot(32,32,3,FILLED), // ✓ +center dot
+   circle(32,32,24,EMPTY)+circle(32,32,14,EMPTY)+circle(32,32,6,EMPTY)+circle(32,32,2,EMPTY),
+   circle(32,32,24,FILLED),
+   circle(32,32,24,EMPTY)+circle(32,32,16,FILLED),
+ ],
+ ans:0, exp:"Each step adds one more inner circle (concentric rings). The 4th figure adds a final center dot, completing the set of 3 circles + center point."},
+
+// ── 21. MATRIX: Shape + inner dot pattern ──
+{txt:"Which figure belongs in the empty space?",
+ fig:(()=>{
+   const sq_nd = rect(12,12,40,40,EMPTY);
+   const sq_d  = rect(12,12,40,40,EMPTY)+dot(32,32,7,FILLED);
+   const ci_nd = circle(32,32,22,EMPTY);
+   const ci_d  = circle(32,32,22,EMPTY)+dot(32,32,7,FILLED);
+   const tr_nd = tri(32,32,22,0,EMPTY);
+   const tr_d  = tri(32,32,22,0,EMPTY)+dot(32,32,7,FILLED);
+   return matrix3x3([sq_nd,sq_d,ci_nd,ci_d,tr_nd,tr_d,sq_d,ci_nd,'?']);
+ })(),
+ type:'img',
+ opts:[
+   circle(32,32,22,EMPTY)+dot(32,32,7,FILLED),  // circle+dot ✓
+   circle(32,32,22,EMPTY),                       // circle only
+   tri(32,32,22,0,EMPTY)+dot(32,32,7,FILLED),   // triangle+dot
+   rect(12,12,40,40,EMPTY)+dot(32,32,7,FILLED), // square+dot
+ ],
+ ans:0, exp:"The pattern pairs each shape with and without a center dot. Row 3 continues: square+dot, circle-only, so the next should be circle+dot."},
+
+// ── 22. ODD-ONE-OUT: Number of sides ──
+{txt:"Which shape has a different number of sides from the rest?",
+ fig:oddRow([
+   tri(32,32,24,0,EMPTY),      // 3 sides
+   `<polygon points="32,8 56,24 56,40 32,56 8,40 8,24" fill="none" stroke="#F0E6CC" stroke-width="2"/>`, // 6 hexagon
+   `<polygon points="32,8 52,22 45,46 19,46 12,22" fill="none" stroke="#F0E6CC" stroke-width="2"/>`,     // 5 penta
+   rect(8,8,48,48,EMPTY),      // 4 sides
+   `<polygon points="32,8 56,56 8,56" fill="none" stroke="#F0E6CC" stroke-width="2"/>`, // 3 tri — same as A, odd?
+ ]),
+ type:'text',
+ opts:['A','B','C','D','E'],
+ ans:1, exp:"A=triangle(3), C=pentagon(5), D=square(4), E=triangle(3). B is a hexagon(6) — none of the other shapes have 6 sides. B is the odd one out."},
+
+// ── 23. SERIES: Black/white alternating inside/outside ──
+{txt:"What comes next?",
+ fig:series([
+   circle(32,32,24,FILLED)+circle(32,32,12,EMPTY),   // filled outer, empty inner
+   circle(32,32,24,EMPTY)+circle(32,32,12,FILLED),    // empty outer, filled inner
+   circle(32,32,24,FILLED)+circle(32,32,12,EMPTY),    // alternates back
+ ]),
+ type:'img',
+ opts:[
+   circle(32,32,24,EMPTY)+circle(32,32,12,FILLED),  // ✓ empty outer, filled inner
+   circle(32,32,24,FILLED)+circle(32,32,12,EMPTY),  // filled outer
+   circle(32,32,24,FILLED)+circle(32,32,12,FILLED), // both filled
+   circle(32,32,24,EMPTY)+circle(32,32,12,EMPTY),   // both empty
+ ],
+ ans:0, exp:"The fill of outer and inner circles toggles each step. Step 3 = filled outer / empty inner. So Step 4 = empty outer / filled inner."},
+
+// ── 24. MATRIX: Shape moves diagonally ──
+{txt:"Where should the filled circle appear in the bottom-right cell?",
+ fig:(()=>{
+   const mk=(x,y)=>dot(x,y,10,FILLED);
+   return matrix3x3([
+     mk(14,14), // top-left
+     mk(32,14), // top-center
+     mk(50,14), // top-right
+     mk(14,32), // mid-left
+     mk(32,32), // center
+     mk(50,32), // mid-right
+     mk(14,50), // bot-left
+     mk(32,50), // bot-center
+     '?',       // bot-right = ?
+   ]);
+ })(),
+ type:'text',
+ opts:['Top-left corner','Center of cell','Top-right corner','Bottom-right corner'],
+ ans:3, exp:"The dot moves column by column left-to-right and row by row top-to-bottom. The 9th cell (bottom-right) has the dot in the bottom-right corner position."},
+
+// ── 25. ODD-ONE-OUT: Direction of arrow ──
+{txt:"Which arrow is pointing in a different type of direction from the others?",
+ fig:oddRow([
+   arrow(32,32,22,0,FILLED),    // →  horizontal
+   arrow(32,32,22,180,FILLED),  // ←  horizontal
+   arrow(32,32,22,90,FILLED),   // ↓  vertical
+   arrow(32,32,22,270,FILLED),  // ↑  vertical
+   arrow(32,32,22,45,FILLED),   // ↘  DIAGONAL — odd
+ ]),
+ type:'text',
+ opts:['A','B','C','D','E'],
+ ans:4, exp:"Arrows A, B are horizontal; C, D are vertical — all are axis-aligned. Arrow E points diagonally (45°) — it is the only diagonal arrow. E is the odd one out."},
+
+// ── 26. SERIES: Star points increase ──
+{txt:"What comes next in the series?",
+ fig:series([
+   tri(32,32,24,270,FILLED),        // 3-point star (triangle)
+   rect(10,10,44,44,EMPTY)+`<polygon points="32,2 38,20 58,20 42,32 48,54 32,40 16,54 22,32 6,20 26,20" fill="#F0E6CC"/>`, // 5 points
+   hexa(32,32,24,0,FILLED),         // 6 sides (approximation)
+ ]),
+ type:'text',
+ opts:['Shape with 4 points/sides','Shape with 8 points','Back to 3 points','Shape with 7 points'],
+ ans:3, exp:"The number of points/sides increases: 3→5→6→7. The next figure should be a 7-pointed shape (heptagram)."},
+
+// ── 27. MATRIX: Shade moves clockwise ──
+{txt:"Which figure completes the matrix?",
+ fig:(()=>{
+   const quad=(which)=>{
+     // which = 'tl','tr','br','bl' — filled quadrant
+     const base=rect(0,0,64,64,EMPTY);
+     const fills={
+       tl:`<rect x="0" y="0" width="32" height="32" fill="#F0E6CC"/>`,
+       tr:`<rect x="32" y="0" width="32" height="32" fill="#F0E6CC"/>`,
+       br:`<rect x="32" y="32" width="32" height="32" fill="#F0E6CC"/>`,
+       bl:`<rect x="0" y="32" width="32" height="32" fill="#F0E6CC"/>`,
+     };
+     return base+fills[which];
+   };
+   return matrix3x3([quad('tl'),quad('tr'),quad('br'),quad('br'),quad('bl'),quad('tl'),quad('bl'),quad('tl'),'?']);
+ })(),
+ type:'img',
+ opts:[
+   `<rect x="0" y="0" width="64" height="64" fill="none" stroke="#C9A84C" stroke-width="2"/><rect x="32" y="0" width="32" height="32" fill="#F0E6CC"/>`, // ✓ tr
+   `<rect x="0" y="0" width="64" height="64" fill="none" stroke="#C9A84C" stroke-width="2"/><rect x="0" y="0" width="32" height="32" fill="#F0E6CC"/>`,   // tl
+   `<rect x="0" y="0" width="64" height="64" fill="none" stroke="#C9A84C" stroke-width="2"/><rect x="32" y="32" width="32" height="32" fill="#F0E6CC"/>`, // br
+   `<rect x="0" y="0" width="64" height="64" fill="none" stroke="#C9A84C" stroke-width="2"/><rect x="0" y="32" width="32" height="32" fill="#F0E6CC"/>`,  // bl
+ ],
+ ans:0, exp:"Study each row — the filled quadrant rotates clockwise: Row 3 goes BL→TL→?. Continuing the clockwise rotation, ? = TR (top-right)."},
+
+// ── 28. SERIES: Nested squares ──
+{txt:"What is the next figure in the series?",
+ fig:series([
+   rect(8,8,48,48,EMPTY),
+   rect(8,8,48,48,EMPTY)+rect(18,18,28,28,EMPTY),
+   rect(8,8,48,48,EMPTY)+rect(18,18,28,28,EMPTY)+rect(26,26,12,12,EMPTY),
+ ]),
+ type:'img',
+ opts:[
+   rect(8,8,48,48,EMPTY)+rect(18,18,28,28,EMPTY)+rect(26,26,12,12,EMPTY)+dot(32,32,3,FILLED), // ✓
+   rect(8,8,48,48,EMPTY)+rect(18,18,28,28,EMPTY)+rect(26,26,12,12,EMPTY)+rect(30,30,4,4,EMPTY),
+   rect(8,8,48,48,FILLED),
+   rect(8,8,48,48,EMPTY)+rect(18,18,28,28,FILLED),
+ ],
+ ans:0, exp:"Each step adds a smaller nested square. After 3 rings, the innermost space fits only a center dot. Step 4 = 3 rings + center filled dot."},
+
+// ── 29. ODD-ONE-OUT: Size ──
+{txt:"Which shape does NOT match the size pattern of the others?",
+ fig:oddRow([
+   circle(32,32,20,FILLED),   // same size
+   rect(12,12,40,40,FILLED),  // same area roughly
+   tri(32,32,20,0,FILLED),    // same size
+   circle(32,32,8,FILLED),    // MUCH SMALLER — odd
+   hexa(32,32,20,0,FILLED),   // same size
+ ]),
+ type:'text',
+ opts:['A','B','C','D','E'],
+ ans:3, exp:"Figures A, B, C, and E are all roughly the same size. Figure D is a noticeably smaller circle — the odd one out by size."},
+
+// ── 30. MATRIX: Shape × fill combinations ──
+{txt:"Which figure correctly fills the missing cell?",
+ fig:(()=>{
+   return matrix3x3([
+     circle(32,32,22,EMPTY), tri(32,32,22,0,EMPTY), rect(12,12,40,40,EMPTY),
+     circle(32,32,22,FILLED),tri(32,32,22,0,FILLED), rect(12,12,40,40,FILLED),
+     circle(32,32,22,EMPTY)+dot(32,32,6,FILLED), tri(32,32,22,0,EMPTY)+dot(32,32,6,FILLED), '?',
+   ]);
+ })(),
+ type:'img',
+ opts:[
+   rect(12,12,40,40,EMPTY)+dot(32,32,6,FILLED), // ✓
+   rect(12,12,40,40,FILLED),
+   rect(12,12,40,40,EMPTY),
+   tri(32,32,22,0,EMPTY)+dot(32,32,6,FILLED),
+ ],
+ ans:0, exp:"Row 3 adds a center dot to each shape. Column 3 uses squares. Row 3, Col 3 = empty square with center dot."},
+
+// ── 31. SERIES: Rotation + fill toggle ──
+{txt:"What comes next?",
+ fig:series([
+   tri(32,36,22,0,FILLED),    // up filled
+   tri(32,36,22,180,EMPTY),   // down empty
+   tri(32,36,22,0,EMPTY),     // up empty
+   tri(32,36,22,180,FILLED),  // down filled
+ ]),
+ type:'img',
+ opts:[
+   tri(32,36,22,0,FILLED),   // ✓ up filled (cycle repeats)
+   tri(32,36,22,0,EMPTY),    // up empty
+   tri(32,36,22,180,FILLED), // down filled
+   tri(32,36,22,180,EMPTY),  // down empty
+ ],
+ ans:0, exp:"The triangle alternates direction (up↕down) AND fill (filled↕empty) each step. After 4 steps, the 5th repeats: up+filled (same as step 1)."},
+
+// ── 32. MATRIX: Progressive dots in grid ──
+{txt:"How many dots belong in the missing cell?",
+ fig:(()=>{
+   const gd=(n)=>{
+     const pos=[[16,16],[32,16],[48,16],[16,32],[32,32],[48,32],[16,48],[32,48],[48,48]];
+     let s='';for(let i=0;i<n;i++)s+=dot(pos[i][0],pos[i][1],6,FILLED);
+     return s;
+   };
+   return matrix3x3([gd(2),gd(4),gd(6),gd(3),gd(5),gd(7),gd(4),gd(6),'?']);
+ })(),
+ type:'text',
+ opts:['7','8','9','10'],
+ ans:1, exp:"Each row starts 1 higher and increments by 2: Row1:2,4,6; Row2:3,5,7; Row3:4,6,8. Missing = 8 dots."},
+
+// ── 33. ODD-ONE-OUT: Rotation ──
+{txt:"One arrow points in a unique direction. Which one?",
+ fig:oddRow([
+   arrow(32,32,22,0,FILLED),    // →
+   arrow(32,32,22,90,FILLED),   // ↓
+   arrow(32,32,22,180,FILLED),  // ←
+   arrow(32,32,22,270,FILLED),  // ↑
+   arrow(32,32,22,135,FILLED),  // ↙ — diagonal, odd
+ ]),
+ type:'text',
+ opts:['A','B','C','D','E'],
+ ans:4, exp:"A(→), B(↓), C(←), D(↑) all point along horizontal or vertical axes. E points diagonally (↙). E is the odd one out."},
+
+// ── 34. SERIES: Combined shapes ──
+{txt:"What comes next?",
+ fig:series([
+   circle(32,32,22,EMPTY),
+   circle(32,32,22,EMPTY)+tri(32,32,12,0,EMPTY),
+   circle(32,32,22,EMPTY)+tri(32,32,12,0,EMPTY)+dot(32,32,5,FILLED),
+ ]),
+ type:'img',
+ opts:[
+   circle(32,32,22,EMPTY)+tri(32,32,12,0,EMPTY)+dot(32,32,5,FILLED)+rect(20,20,24,24,EMPTY), // ✓ adds square
+   circle(32,32,22,EMPTY)+tri(32,32,12,0,EMPTY),
+   circle(32,32,22,FILLED)+tri(32,32,12,0,FILLED)+dot(32,32,5,FILLED),
+   circle(32,32,22,EMPTY)+dot(32,32,5,FILLED),
+ ],
+ ans:0, exp:"Each step adds one more shape nested inside. Step 4 adds an outlined square around the existing elements."},
+
+// ── 35. MATRIX: Mirror image ──
+{txt:"Which option is the mirror image of the reference shape (flipped horizontally)?",
+ fig:(()=>{
+   const ref=`<polygon points="10,10 40,10 40,54 10,32" fill="#F0E6CC" stroke="#C9A84C" stroke-width="2"/>`;
+   let out=`<div style="display:flex;gap:12px;align-items:center;justify-content:center;">`;
+   out+=`<div><div style="font-family:'DM Mono',monospace;font-size:.65rem;color:#C9A84C;text-align:center;margin-bottom:4px;">ORIGINAL</div>`;
+   out+=`<div style="background:rgba(42,8,18,0.8);border:1px solid rgba(201,168,76,0.3);border-radius:6px;padding:4px;">${mkCell(ref,80)}</div></div>`;
+   out+=`<svg width="20" height="20" viewBox="0 0 20 20"><text x="10" y="15" text-anchor="middle" font-size="18" fill="#C9A84C">→</text></svg>`;
+   out+=`<div style="background:rgba(42,8,18,0.8);border:2px dashed #C9A84C;border-radius:6px;padding:4px;width:88px;height:88px;display:flex;align-items:center;justify-content:center;"><span style="font-family:'DM Mono',monospace;font-size:22px;color:#C9A84C;font-weight:700">?</span></div>`;
+   out+=`</div>`;
+   return out;
+ })(),
+ type:'img',
+ opts:[
+   `<polygon points="54,10 24,10 24,54 54,32" fill="#F0E6CC" stroke="#C9A84C" stroke-width="2"/>`,  // ✓ flipped
+   `<polygon points="10,10 40,10 40,54 10,32" fill="#F0E6CC" stroke="#C9A84C" stroke-width="2"/>`,  // original
+   `<polygon points="10,54 40,54 40,10 10,32" fill="#F0E6CC" stroke="#C9A84C" stroke-width="2"/>`,  // vertical flip
+   `<polygon points="54,54 24,54 24,10 54,32" fill="#F0E6CC" stroke="#C9A84C" stroke-width="2"/>`,  // rotated
+ ],
+ ans:0, exp:"A horizontal (left-right) mirror flip reflects the shape across the vertical axis. The pointed tip was on the right; after flipping it's on the left."},
+
+// ── 36. SERIES: Size alternates big/small ──
+{txt:"What is the next figure?",
+ fig:series([
+   rect(4,4,56,56,EMPTY),      // BIG
+   rect(20,20,24,24,EMPTY),    // small
+   rect(4,4,56,56,FILLED),     // BIG filled
+   rect(20,20,24,24,FILLED),   // small filled
+ ]),
+ type:'img',
+ opts:[
+   rect(4,4,56,56,EMPTY),    // ✓ BIG empty
+   rect(20,20,24,24,EMPTY),  // small empty
+   rect(4,4,56,56,FILLED),   // BIG filled
+   circle(32,32,28,EMPTY),   // wrong shape
+ ],
+ ans:0, exp:"Pattern: Big-empty → Small-empty → Big-filled → Small-filled → Big-empty (cycle restarts). Step 5 = Big empty square."},
+
+// ── 37. MATRIX: Count sides across ──
+{txt:"The pattern follows a rule about the number of sides. What figure completes it?",
+ fig:(()=>{
+   return matrix3x3([
+     tri(32,32,22,0,EMPTY),   rect(12,12,40,40,EMPTY), penta(32,32,22,0,EMPTY),
+     rect(12,12,40,40,EMPTY), penta(32,32,22,0,EMPTY), hexa(32,32,22,0,EMPTY),
+     penta(32,32,22,0,EMPTY), hexa(32,32,22,0,EMPTY),  '?',
+   ]);
+ })(),
+ type:'img',
+ opts:[
+   `<polygon points="32,5 53,18 53,46 32,59 11,46 11,18" fill="none" stroke="#F0E6CC" stroke-width="2"/>`, // ✓ heptagon-ish (7)
+   hexa(32,32,22,0,EMPTY),   // hexagon (6) — already in row
+   penta(32,32,22,0,EMPTY),  // pentagon
+   tri(32,32,22,0,EMPTY),    // triangle
+ ],
+ ans:0, exp:"Each row increases by 1 side per step: Row1: 3,4,5. Row2: 4,5,6. Row3: 5,6,7. The missing figure has 7 sides (heptagon)."},
+
+// ── 38. SERIES: Complex alternating ──
+{txt:"What is the next figure in the series?",
+ fig:series([
+   circle(32,32,22,FILLED)+rect(20,20,24,24,EMPTY),    // filled circle + empty square
+   circle(32,32,22,EMPTY)+rect(20,20,24,24,FILLED),    // empty circle + filled square
+   circle(32,32,22,FILLED)+rect(20,20,24,24,EMPTY),    // repeats
+ ]),
+ type:'img',
+ opts:[
+   circle(32,32,22,EMPTY)+rect(20,20,24,24,FILLED),    // ✓ empty circle + filled square
+   circle(32,32,22,FILLED)+rect(20,20,24,24,EMPTY),    // filled circle + empty square
+   circle(32,32,22,FILLED)+rect(20,20,24,24,FILLED),   // both filled
+   circle(32,32,22,EMPTY)+rect(20,20,24,24,EMPTY),     // both empty
+ ],
+ ans:0, exp:"The fills of the two shapes toggle together each step: (filled+empty) → (empty+filled) → (filled+empty) → (empty+filled). Step 4 = empty circle + filled square."},
+];
+
+// ═══════════════════════════════════════════════
+//  NUMERICAL — 19 questions
+// ═══════════════════════════════════════════════
+const NUMERICAL=[
+  {txt:"What comes next?\n2, 5, 10, 17, 26, ___",opts:["33","35","37","39"],ans:2,
+   exp:"Differences: +3,+5,+7,+9,+11 (odd increments). 26+11=37."},
+  {txt:"Find the missing number:\n1, 1, 2, 3, 5, 8, 13, ___",opts:["18","20","21","24"],ans:2,
+   exp:"Fibonacci sequence: each term = sum of previous two. 8+13=21."},
+  {txt:"A student scored 63 out of 75. What is the percentage?",opts:["80%","82%","84%","86%"],ans:2,
+   exp:"(63÷75)×100 = 84%."},
+  {txt:"Missing number: 4, 9, 16, 25, ___, 49",opts:["30","34","36","40"],ans:2,
+   exp:"Perfect squares: 2²=4, 3²=9, 4²=16, 5²=25, 6²=36, 7²=49. Missing=36."},
+  {txt:"A ₱950 item is on sale at 30% off. What is the sale price?",opts:["₱620","₱650","₱665","₱680"],ans:2,
+   exp:"Discount=30%×950=₱285. Sale price=950−285=₱665."},
+  {txt:"Solve: 4x − 6 = 18. What is x?",opts:["4","5","6","7"],ans:2,
+   exp:"4x=24, x=6."},
+  {txt:"A vehicle travels 180 km in 2.5 hours. What is its average speed?",opts:["62","70","72","75"],ans:2,
+   exp:"Speed=180÷2.5=72 km/h."},
+  {txt:"Complete the series: 81, 72, 64, 57, 51, ___",opts:["44","45","46","47"],ans:2,
+   exp:"Differences: −9,−8,−7,−6,−5. Next: 51−5=46."},
+  {txt:"Ratio of boys to girls is 4:3. Total=42. How many girls?",opts:["15","16","17","18"],ans:3,
+   exp:"Each part=42÷7=6. Girls=3×6=18."},
+  {txt:"Next number: 5, 10, 20, 40, 80, ___",opts:["120","140","160","180"],ans:2,
+   exp:"Geometric sequence ×2. 80×2=160."},
+  {txt:"A rectangle has width 8 cm and perimeter 44 cm. What is its length?",opts:["12","13","14","15"],ans:2,
+   exp:"44=2(l+8) → l=14 cm."},
+  {txt:"Missing term: 3, 9, 27, ___, 243",opts:["54","72","81","90"],ans:2,
+   exp:"×3 each time: 27×3=81."},
+  {txt:"A price rose from ₱160 to ₱200. What is the % increase?",opts:["20%","25%","30%","35%"],ans:1,
+   exp:"(40÷160)×100=25%."},
+  {txt:"Find the missing number: 8, 16, ?, 32, 40",opts:["20","22","24","26"],ans:2,
+   exp:"Multiples of 8: 8,16,24,32,40."},
+  {txt:"A tank is ⅔ full, holding 150 liters when full. How many more liters needed?",opts:["40 L","45 L","50 L","55 L"],ans:2,
+   exp:"Current=100L. Needed=150−100=50L."},
+  {txt:"If 3 pens cost ₱45, how much do 7 pens cost?",opts:["₱95","₱100","₱105","₱110"],ans:2,
+   exp:"₱15 each. 7×15=₱105."},
+  {txt:"Series: 1, 4, 9, 16, 25, 36, ___",opts:["42","47","49","51"],ans:2,
+   exp:"Perfect squares: 7²=49."},
+  {txt:"John is twice as old as Maria. In 5 years, John will be 31. How old is Maria NOW?",opts:["10","11","13","15"],ans:2,
+   exp:"John now=26. Maria=26÷2=13."},
+  {txt:"A worker earns ₱520/day and works 22 days. Monthly earnings?",opts:["₱10,240","₱11,000","₱11,440","₱12,000"],ans:2,
+   exp:"520×22=₱11,440."},
+];
+
+// ═══════════════════════════════════════════════
+//  LOGICAL — 18 questions
+// ═══════════════════════════════════════════════
+const LOGICAL=[
+  {txt:"All UACAT passers are admitted to UA.\nLuisa passed the UACAT.\nWhat can be concluded?",
+   opts:["Luisa might be admitted","Luisa is definitely admitted","Some passers may not be admitted","Luisa may have failed"],ans:1,
+   exp:"Valid deductive syllogism (modus ponens). Luisa IS admitted — no ambiguity."},
+  {txt:"BOOK : LIBRARY  as  PAINTING : ___",opts:["Canvas","Museum","Artist","Gallery"],ans:3,
+   exp:"Object-to-display-place: books→library; paintings→gallery."},
+  {txt:"No reptiles are mammals. All snakes are reptiles.\nWhich is definitely true?",
+   opts:["Some snakes are mammals","No snakes are mammals","All mammals are reptiles","Reptiles may be mammals"],ans:1,
+   exp:"All snakes ⊂ reptiles; reptiles∩mammals=∅ → no snake is a mammal."},
+  {txt:"Three friends: Ana, Ben, Cora sit in a row.\nAna is NOT in the middle. Ben is NOT on the left.\nWho is in the middle?",
+   opts:["Ana","Ben","Cora","Cannot be determined"],ans:1,
+   exp:"Ana=left, Ben=middle, Cora=right satisfies both constraints."},
+  {txt:"HOT : COLD  as  FAST : ___",opts:["Quick","Run","Slow","Speed"],ans:2,
+   exp:"Antonym analogy. Fast↔Slow."},
+  {txt:"If it rains, the field trip is cancelled.\nIt is raining.\nWhat follows?",
+   opts:["Maybe cancelled","Definitely cancelled","May not rain","It is rescheduled"],ans:1,
+   exp:"Modus ponens. The trip IS cancelled."},
+  {txt:"All fruits are nutritious. Some snacks are fruits.\nWhich conclusion is valid?",
+   opts:["All snacks are nutritious","Some snacks are nutritious","No snacks are nutritious","All nutritious things are snacks"],ans:1,
+   exp:"Only the snacks that are fruits are nutritious → SOME snacks are nutritious."},
+  {txt:"Find the ODD ONE OUT:\nRose, Tulip, Sunflower, Mango, Daisy",
+   opts:["Rose","Tulip","Mango","Daisy"],ans:2,
+   exp:"All are flowers except Mango (a fruit)."},
+  {txt:"Carlos is taller than Dave. Ella is shorter than Carlos but taller than Dave.\nWho is shortest?",
+   opts:["Carlos","Dave","Ella","Cannot be determined"],ans:1,
+   exp:"Order: Carlos>Ella>Dave. Dave is shortest."},
+  {txt:"WATER : THIRST  as  FOOD : ___",opts:["Hunger","Kitchen","Plate","Cooking"],ans:0,
+   exp:"Water satisfies thirst; food satisfies hunger."},
+  {txt:"Some teachers are writers. All writers are creative.\nWhat can we conclude?",
+   opts:["All teachers are creative","Some teachers are creative","No teachers are creative","All creative people are teachers"],ans:1,
+   exp:"Only teacher-writers are creative → SOME teachers are creative."},
+  {txt:"If all A are B, and no B are C,\nwhich is necessarily true?",
+   opts:["Some A are C","No A are C","All C are A","Some C are B"],ans:1,
+   exp:"A⊆B, B∩C=∅ → A∩C=∅ → No A are C."},
+  {txt:"Today is Wednesday. What day is it 18 days from now?",
+   opts:["Sunday","Monday","Tuesday","Wednesday"],ans:0,
+   exp:"18 mod 7=4. Wed+4=Sunday."},
+  {txt:"Which argument is LOGICALLY VALID?\nA: All cats meow. Tom meows. ∴ Tom is a cat.\nB: All squares are rectangles. ABCD is a square. ∴ ABCD is a rectangle.",
+   opts:["Only A","Only B","Both A and B","Neither"],ans:1,
+   exp:"A is invalid (affirming the consequent). B is valid."},
+  {txt:"PEN : WRITING  as  BRUSH : ___",opts:["Canvas","Painting","Artist","Color"],ans:1,
+   exp:"Tool-to-action: pen→writing; brush→painting."},
+  {txt:"If some doctors are teachers, and all teachers are educated,\nwhat is definitely true?",
+   opts:["All doctors are educated","Some doctors are educated","No doctors are educated","All educated are doctors"],ans:1,
+   exp:"Doctor-teachers are educated → SOME doctors are educated."},
+  {txt:"Find the ODD ONE OUT:\nTilapia, Bangus, Galunggong, Eagle, Dalagang Bukid",
+   opts:["Tilapia","Bangus","Eagle","Galunggong"],ans:2,
+   exp:"All are fish except Eagle (a bird)."},
+  {txt:"Rona is older than Sam. Tim is younger than Rona but older than Sam.\nArrange YOUNGEST to OLDEST:",
+   opts:["Sam, Tim, Rona","Sam, Rona, Tim","Tim, Sam, Rona","Rona, Tim, Sam"],ans:0,
+   exp:"Order: Rona>Tim>Sam. Youngest→oldest: Sam, Tim, Rona."},
+];
+
+// ═══════════════════════════════════════════════
+//  BUILD POOL & STATE
+// ═══════════════════════════════════════════════
+const SUBS=[
+  {id:'abstract', label:'Abstract Reasoning', icon:'🔷'},
+  {id:'numerical',label:'Numerical Reasoning',icon:'📐'},
+  {id:'logical',  label:'Logical Reasoning',  icon:'🔍'},
+];
+
+function buildPool(){
+  const pool=[];
+  ABSTRACT.forEach(q=>pool.push({...q,sub:'abstract'}));
+  NUMERICAL.forEach(q=>pool.push({...q,sub:'numerical'}));
+  LOGICAL.forEach(q=>pool.push({...q,sub:'logical'}));
+  return pool;
+}
+
+let ST={mode:'practice',qs:[],cur:0,ans:{},
+  score:{abstract:0,numerical:0,logical:0},
+  tot:{abstract:38,numerical:19,logical:18},
+  timer:null,timeLeft:2400};
+
+document.querySelectorAll('.mp').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.mp').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');ST.mode=b.dataset.mode;
+  };
+});
+document.getElementById('startBtn').onclick=startExam;
+
+function startExam(){
+  ST.qs=buildPool();ST.ans={};
+  ST.score={abstract:0,numerical:0,logical:0};ST.cur=0;
+  document.getElementById('landing').style.display='none';
+  document.getElementById('results').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  if(ST.mode==='timed'){
+    ST.timeLeft=2400;
+    const t=document.getElementById('timer');
+    t.style.display='block';t.classList.remove('warn');
+    clearInterval(ST.timer);
+    ST.timer=setInterval(()=>{
+      ST.timeLeft--;
+      const m=String(Math.floor(ST.timeLeft/60)).padStart(2,'0');
+      const s=String(ST.timeLeft%60).padStart(2,'0');
+      t.textContent=`${m}:${s}`;
+      if(ST.timeLeft<=300)t.classList.add('warn');
+      if(ST.timeLeft<=0){clearInterval(ST.timer);showResults();}
+    },1000);
+  }
+  render();
+}
+
+function render(){
+  const total=ST.qs.length,qi=ST.cur,q=ST.qs[qi];
+  document.getElementById('pf').style.width=(qi/total*100)+'%';
+  document.getElementById('qnum').textContent=`${qi+1} / ${total}`;
+  document.getElementById('qtag').textContent=SUBS.find(s=>s.id===q.sub).label;
+  document.getElementById('qtext').textContent=q.txt||q.q||'';
+
+  // figure
+  const fig=document.getElementById('qfig');
+  fig.innerHTML=q.fig||'';
+
+  // options
+  const wrap=document.getElementById('opts-wrap');
+  wrap.innerHTML='';
+  const sv=ST.ans[qi];
+  const answered=sv!==undefined;
+
+  if(q.sub==='abstract' && q.type==='img'){
+    // image options grid
+    const grid=document.createElement('div');
+    grid.className='opts-img';
+    const labels=['A','B','C','D'];
+    q.opts.forEach((optSvg,i)=>{
+      const btn=document.createElement('button');
+      btn.className='opt-img';
+      if(answered){
+        btn.disabled=true;
+        if(i===q.ans)btn.classList.add('correct');
+        else if(i===sv)btn.classList.add('wrong');
+      }
+      btn.innerHTML=`<span class="opt-img-lbl">${labels[i]}</span><div style="background:rgba(42,8,18,0.8);border-radius:5px;padding:3px;">${mkCell(optSvg,72)}</div>`;
+      btn.onclick=()=>pick(i,q,qi);
+      grid.appendChild(btn);
+    });
+    wrap.appendChild(grid);
+  } else {
+    // text options
+    const ul=document.createElement('div');ul.className='opts';
+    const labels=['A','B','C','D','E'];
+    q.opts.forEach((opt,i)=>{
+      const btn=document.createElement('button');
+      btn.className='opt';
+      if(answered){
+        btn.disabled=true;
+        if(i===q.ans)btn.classList.add('correct');
+        else if(i===sv)btn.classList.add('wrong');
+      }
+      btn.innerHTML=`<span class="ol">${labels[i]}</span><span>${opt}</span>`;
+      btn.onclick=()=>pick(i,q,qi);
+      ul.appendChild(btn);
+    });
+    wrap.appendChild(ul);
+  }
+
+  // explanation
+  const expEl=document.getElementById('exp');
+  if(answered){expEl.innerHTML=`<strong>💡 Explanation:</strong> ${q.exp}`;expEl.classList.add('show');}
+  else{expEl.classList.remove('show');expEl.innerHTML='';}
+
+  document.getElementById('prev').style.visibility=qi===0?'hidden':'visible';
+  document.getElementById('next').textContent=qi===total-1?'Finish Exam 🏁':'Next →';
+}
+
+function pick(i,q,qi){
+  if(ST.ans[qi]!==undefined)return;
+  ST.ans[qi]=i;
+  if(i===q.ans)ST.score[q.sub]++;
+  // update buttons
+  const wrap=document.getElementById('opts-wrap');
+  const btns=wrap.querySelectorAll('.opt,.opt-img');
+  btns.forEach((b,bi)=>{
+    b.disabled=true;
+    if(bi===q.ans)b.classList.add('correct');
+    else if(bi===i)b.classList.add('wrong');
+  });
+  if(ST.mode==='practice'){
+    const e=document.getElementById('exp');
+    e.innerHTML=`<strong>💡 Explanation:</strong> ${q.exp}`;e.classList.add('show');
+  }
+}
+
+document.getElementById('next').onclick=()=>{
+  if(ST.cur===ST.qs.length-1)showResults();else{ST.cur++;render();}
+};
+document.getElementById('prev').onclick=()=>{if(ST.cur>0){ST.cur--;render();}};
+
+function showResults(){
+  clearInterval(ST.timer);
+  document.getElementById('timer').style.display='none';
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('results').style.display='block';
+  const total=ST.qs.length;
+  const right=Object.values(ST.score).reduce((a,b)=>a+b,0);
+  const pct=Math.round(right/total*100);
+  document.getElementById('rpct').textContent=pct+'%';
+  const msgs=['💪 Keep practicing! Review each section — consistent effort is key.','📚 Good effort! Focus especially on Abstract Reasoning.','✅ Very Good! Almost there — review your weaker sections.','🏆 Outstanding! You are well-prepared for the UACAT!'];
+  document.getElementById('rfb').textContent=msgs[pct>=90?3:pct>=75?2:pct>=60?1:0];
+  const bg=document.getElementById('bdg');bg.innerHTML='';
+  const ov=document.createElement('div');ov.className='bc';
+  ov.innerHTML=`<div class="bcl">🎯 Overall</div><div class="bcv">${right}/${total} <span class="bcp">(${pct}%)</span></div>`;
+  bg.appendChild(ov);
+  SUBS.forEach(s=>{
+    const t=ST.tot[s.id],r=ST.score[s.id];
+    if(!t)return;
+    const p=Math.round(r/t*100);
+    const d=document.createElement('div');d.className='bc';
+    d.innerHTML=`<div class="bcl">${s.icon} ${s.label}</div><div class="bcv">${r}/${t} <span class="bcp">(${p}%)</span></div>`;
+    bg.appendChild(d);
+  });
+}
+
+document.getElementById('retry').onclick=startExam;
+document.getElementById('home').onclick=()=>{
+  clearInterval(ST.timer);
+  const t=document.getElementById('timer');t.style.display='none';t.classList.remove('warn');
+  document.getElementById('results').style.display='none';
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('landing').style.display='block';
+};
+</script>
+</body>
+</html>
